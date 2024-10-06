@@ -1,5 +1,8 @@
 docker run \
 -v "${PWD}/otel-local-config.yaml":/otel-local-config.yaml \
 -p 4318:4318 \
+-p 4317:4317 \
+--name local-otelcol \
+--rm \
 otel/opentelemetry-collector \
 --config otel-local-config.yaml;
