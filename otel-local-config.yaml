@@ -7,6 +7,9 @@ receivers:
         endpoint: 0.0.0.0:4318
         cors:
           allowed_origins:
+            - "http://*"
+            - "https://*"
+          allowed_headers:
             - "*"
 
 processors:
