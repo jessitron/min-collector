@@ -13,15 +13,20 @@ receivers:
             - "*"
 
 processors:
+  filter/warningAndUp:
+    logs:
+      log_record:
+        - "severity_number < SEVERITY_NUMBER_WARN"
   batch:
 
 exporters:
   debug:
-    verbosity: normal
+    verbosity: detailed
   otlp:
     endpoint: "api.honeycomb.io:443"
     headers:
-      "x-honeycomb-team": "hcaik_01j9c2h711072y9nvy99831cvzpjxmfq3w2xbwaefatfafdx171f7pzkmm"
+      # devrel-demos/azure-otel-demo    "x-honeycomb-team": "hcaik_01jymqebys6e0zq1g1cj5pjgpnnkzgjh638acd0b6rxfqks4cdbqec29hw"
+      "x-honeycomb-team": "hcaik_01j9c2h711072y9nvy99831cvzpjxmfq3w2xbwaefatfafdx171f7pzkmm" # modernity/local
 
 service:
   pipelines:
@@ -30,6 +35,10 @@ service:
       processors: [batch]
       exporters: [debug, otlp]
     logs:
+      receivers: [otlp]
+      processors: [filter/warningAndUp, batch]
+      exporters: [debug, otlp]
+    metrics:
       receivers: [otlp]
       processors: [batch]
       exporters: [debug, otlp]
