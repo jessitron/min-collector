@@ -25,20 +25,22 @@ exporters:
   otlp:
     endpoint: "api.honeycomb.io:443"
     headers:
-      # devrel-demos/azure-otel-demo    "x-honeycomb-team": "hcaik_01jymqebys6e0zq1g1cj5pjgpnnkzgjh638acd0b6rxfqks4cdbqec29hw"
-      "x-honeycomb-team": "hcaik_01j9c2h711072y9nvy99831cvzpjxmfq3w2xbwaefatfafdx171f7pzkmm" # modernity/local
+      "x-honeycomb-team": apikey-goes-here
+      "x-honeycomb-dataset": "openhands-metrics"
+  otlphttp/jaeger:
+    endpoint: https://collector.jessitron.honeydemo.io
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [debug, otlp]
+      exporters: [debug, otlp, otlphttp/jaeger]
     logs:
       receivers: [otlp]
-      processors: [filter/warningAndUp, batch]
-      exporters: [debug, otlp]
+      processors: [batch]
+      exporters: [debug, otlp, otlphttp/jaeger]
     metrics:
       receivers: [otlp]
       processors: [batch]
-      exporters: [debug, otlp]
+      exporters: [debug, otlp, otlphttp/jaeger]
