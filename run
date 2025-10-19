@@ -1,3 +1,41 @@
+#!/bin/bash
+
+function honeycomb-whoami() {
+
+    HONEYCOMB_API_KEY=$1
+
+    response=$(curl -s -H "X-Honeycomb-Team: $HONEYCOMB_API_KEY" \
+                   "https://api.honeycomb.io/1/auth")
+  
+  if [ $? -ne 0 ]; then
+    echo "Error: Failed to fetch data from Honeycomb API."
+    return 1
+  fi
+  
+  team_slug=$(echo "$response" | jq -r '.team.slug')
+  env_slug=$(echo "$response" | jq -r '.environment.slug')
+  
+  env_url="https://ui.honeycomb.io/${team_slug}/environments/${env_slug}/"
+  echo "Look for traces in: $env_url"
+}
+
+find_honeycomb_key() {
+    config_file=$1
+
+   # look through the config file for a line like this:
+   #    "x-honeycomb-team": "hcaik_slakdfjlskjfaklsdjf"
+   # It is important that there is only whitespace before the "x-honeycomb-team"
+   # "x-honeycomb-team" is the key; take the value and return it.
+   sed -n 's/[^#]*"x-honeycomb-team": "\([^"]*\)".*/\1/p' "$config_file"| grep -v '#' 
+}
+
+key=$(find_honeycomb_key otel-local-config.yaml)
+if [ -z "$key" ]; then
+    echo "No honeycomb key detected in otel-local-config.yaml"
+else
+   honeycomb-whoami "$key"
+fi
+
 docker run \
 -v "${PWD}/otel-local-config.yaml":/otel-local-config.yaml \
 -p 4318:4318 \
